@@ -44,7 +44,7 @@ function tool(user){
  $('main').innerHTML='<section><h2>'+icon('plus')+'新建分析任务</h2><form class="submit"><label>商品 ASIN<input id="asin" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off"></label><label>广告搜索词报表<span class="drop">'+icon('upload')+'<span id="filename">选择或拖入文件</span><small>XLSX / CSV · ≤ 10 MB</small><input type="file" accept=".xlsx,.csv" id="file" aria-label="广告报表" required></span></label><button class="primary" id="submit">提交分析 '+icon('arrow')+'</button></form><p role="status"></p></section><section class="tasks"><div class="bar"><h2>'+icon('list')+'我的任务</h2><div class="tools"><small>每 30 秒自动刷新</small><button id="refresh">'+icon('refresh')+'刷新</button></div></div><div id="rows">正在加载…</div><div class="bar pager"><small id="count"></small><div><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div></div></section>';
  let n=0,seq=0;
  const asin=$('#asin'),file=$('#file'),msg=$('[role=status]'),btn=$('#submit');
- if(!demo) $('.submit').insertAdjacentHTML('beforebegin','<p>后台分析服务尚未启用，提交后任务将保持待处理。请暂勿上传真实广告报表。</p>');
+ if(!demo) $('.submit').insertAdjacentHTML('beforebegin','<p>美国站 · 每次分析流量前 20 个关键词。提交后自动排队处理，可在下方查看进度。</p>');
  function valid(){return /^B0[A-Z0-9]{8}$/.test(asin.value)}
  function validFile(f){return f&&/\.(csv|xlsx)$/i.test(f.name)&&f.size>0&&f.size<=10485760}
  asin.oninput=()=>{asin.value=asin.value.toUpperCase().trim();msg.textContent=asin.value&&!valid()?'ASIN 应为 B0 开头的 10 位字母或数字。':''};
