@@ -41,6 +41,11 @@ function header(user){
 }
 const table='keyword_tasks',size=10;
 function tool(user){
+ const brand=$('header .logo'),nav=document.createElement('nav');
+ nav.setAttribute('aria-label','工具切换');
+ nav.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+ brand.replaceWith(nav);nav.append(brand);
+ nav.insertAdjacentHTML('beforeend','<a href="../voc/" style="border-left:1px solid var(--line);padding-left:12px;font-size:15px">用户洞察</a>');
  $('main').innerHTML='<section><h2>'+icon('plus')+'新建分析任务</h2><form class="submit"><label>商品 ASIN<input id="asin" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off"></label><label>广告搜索词报表<span class="drop">'+icon('upload')+'<span id="filename">选择或拖入文件</span><small>XLSX / CSV · ≤ 10 MB</small><input type="file" accept=".xlsx,.csv" id="file" aria-label="广告报表" required></span></label><button class="primary" id="submit">提交分析 '+icon('arrow')+'</button></form><p role="status"></p></section><section class="tasks"><div class="bar"><h2>'+icon('list')+'我的任务</h2><div class="tools"><small>每 30 秒自动刷新</small><button id="refresh">'+icon('refresh')+'刷新</button></div></div><div id="rows">正在加载…</div><div class="bar pager"><small id="count"></small><div><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div></div></section>';
  let n=0,seq=0;
  const asin=$('#asin'),file=$('#file'),msg=$('[role=status]'),btn=$('#submit');
