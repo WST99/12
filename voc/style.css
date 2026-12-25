@@ -3,7 +3,7 @@ nav,.intro,.search,.codes,.tags,.listhead,.modalhead,.actions,.taskhead,.sub,.ch
 nav{gap:18px}nav .logo{color:inherit}nav span{border-left:1px solid var(--line);padding-left:18px;font-size:17px;font-weight:650;color:var(--blue)}
 main svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 h1,h3{margin:0;letter-spacing:.02em}h1{font-size:24px}h3{font-size:16px}
-.intro{gap:14px}.test{color:#825318;background:#fff5df;border-radius:6px;font-size:12px;padding:3px 9px}
+.intro{gap:14px}.approval{color:#825318;background:#fff5df;border-radius:6px;font-size:12px;padding:3px 9px}
 main.wrap p{font-size:14px;line-height:1.7;color:var(--gray);margin-top:7px}
 .entry{padding:28px 32px;margin-bottom:20px}
 #entry{display:flex;gap:12px;align-items:stretch;margin-top:23px}
@@ -57,7 +57,10 @@ fieldset{border:0;padding:0;margin:24px 0 0;min-width:0}legend{padding:0;margin-
 .options b{color:#1b53c8;font-size:11px;background:#e1ebff;border-radius:5px;padding:1px 5px}
 .scope{grid-template-columns:1fr 1fr}.scope span{display:block;height:100%;padding:14px}.scope small{display:block;margin-top:5px;font-size:12px}
 .actions{position:sticky;bottom:0;background:white;justify-content:end;padding:20px 0 24px;gap:12px;flex-wrap:wrap}
-.actions small{margin-right:auto}.actions button{height:42px}
+.estimate{flex:1 1 320px;min-width:0;font-variant-numeric:tabular-nums}
+.estimate strong{display:block;color:#214db5;font-size:14px}
+.estimate small{display:block;margin-top:4px;font-size:12px}
+.actions button{height:42px}
 .report header{position:sticky;top:0}.report #sku{font-size:14px;color:var(--gray);max-width:65%}
 @media(max-width:980px){
  .uses,#cards{grid-template-columns:1fr 1fr}.uses article{padding:16px}
@@ -74,6 +77,6 @@ fieldset{border:0;padding:0;margin:24px 0 0;min-width:0}legend{padding:0;margin-
  #choose{padding:16px 16px 0}#products,.count{grid-template-columns:repeat(2,minmax(0,1fr))}
  #products label{font-size:12px;padding:10px 4px}.modalhead h2{font-size:16px}
  .options span{padding:9px}.scope{grid-template-columns:1fr}.scope small{margin-top:2px}
- fieldset{margin-top:16px}.actions{padding:12px 0;gap:7px}.actions small{width:100%}
+ fieldset{margin-top:16px}.actions{padding:12px 0;gap:7px}.estimate{flex-basis:100%;margin-bottom:5px}
  .report #sku{max-width:100%}
 }

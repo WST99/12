@@ -6,10 +6,10 @@
 <meta name="referrer" content="no-referrer">
 <title>用户洞察 · AI 工作台</title>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=reviews-1">
 <script defer src="../supabase.js"></script>
 <script defer src="../public-config.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=reviews-1"></script>
 </head>
 <body>
 <header>
@@ -23,8 +23,8 @@
 </header>
 <main class="wrap">
   <section class="entry">
-    <div class="intro"><h1>用户洞察</h1><span class="test">空跑测试</span></div>
-    <p>按站点添加商品，选择每个 ASIN 的评论条数和范围。本次仅验证任务流程，不采集评论，不消耗额度。</p>
+    <div class="intro"><h1>用户洞察</h1><span class="approval">逐单授权</span></div>
+    <p>提交后先排队，确认额度并单独授权后才会抓取评论。抓取完成后，任务会停在「标注中」。</p>
     <form id="entry">
       <div class="search">
         <select id="site" aria-label="商品站点" required>
@@ -67,12 +67,15 @@
     </fieldset>
     <fieldset><legend>评论范围</legend>
       <div class="options scope">
-        <label><input type="radio" name="scope" value="include_variants" checked><span>含变体评论 <b>默认</b><small>目标商品评论不足时，用同族变体补足</small></span></label>
-        <label><input type="radio" name="scope" value="asin_only"><span>仅本 ASIN<small>仅使用所选 ASIN 的评论</small></span></label>
+        <label><input type="radio" name="scope" value="include_variants" checked><span>含变体评论 <b>默认</b><small>保留所选 ASIN 及同族变体的评论</small></span></label>
+        <label><input type="radio" name="scope" value="asin_only"><span>仅本 ASIN<small>过滤其他变体，最多查询常规页数的 3 倍</small></span></label>
       </div>
     </fieldset>
     <div id="problem" role="alert"></div>
-    <div class="actions"><small id="cost"></small><button type="button" id="cancel">取消</button><button id="submit" class="primary" disabled>开始分析</button></div>
+    <div class="actions">
+      <div class="estimate"><strong id="cost" role="status"></strong><small>每页按 25 次额度估算，以 Sorftime 实扣为准。提交不扣费。</small></div>
+      <button type="button" id="cancel">取消</button><button id="submit" class="primary" disabled>提交任务</button>
+    </div>
   </form>
 </dialog>
 </body></html>

@@ -49,7 +49,10 @@ function syncChoice(){
   $('all').checked=count===codes.length;
   $('all').indeterminate=count>0&&count<codes.length;
   $('selected').textContent=count+'/'+codes.length+' 已选择';
-  $('cost').textContent=amount?'目标 '+count*amount+' 条 · 空跑消耗 0 次':'请选择每个 ASIN 的评论条数';
+  const target=count*amount;
+  const pages=target/100*(choice.elements.scope.value==='asin_only'?3:1);
+  $('cost').textContent=!count?'请至少选择一个商品':!amount?'请选择每个 ASIN 的评论条数':
+    '目标 '+target+' 条 · 最多 '+pages+' 页 · 预计消耗 '+pages*25+' 次额度';
   $('submit').disabled=submitting||!count||!amount;
 }
 $('entry').onsubmit=e=>{
@@ -83,7 +86,7 @@ choice.onsubmit=async e=>{
   try {
     const {data,error}=await db.from('voc_tasks').insert(payload).select().single();
     if(error||!data)throw error;
-    dialog.close();notice('任务已提交，可在下方查看进度。');
+    dialog.close();notice('任务已提交，等待单独授权。当前未扣费。');
     ++seq;page=0;busy=false;
     $('listmsg').textContent='';$('cards').prepend(card(data));
     load();
@@ -91,7 +94,7 @@ choice.onsubmit=async e=>{
     $('problem').textContent='未确认提交结果，请先关闭弹窗刷新任务列表，避免重复提交。';
   }finally{
     submitting=false;choice.querySelectorAll('input,button').forEach(item=>item.disabled=false);
-    $('submit').textContent='开始分析';syncChoice();
+    $('submit').textContent='提交任务';syncChoice();
   }
 };
 
@@ -127,7 +130,7 @@ async function load(){
       .eq('user_id',user.id).order('created_at',{ascending:false}).order('id').range(page*size,(page+1)*size-1);
     if(request!==seq)return;
     if(error)throw error;
-    active=data.some(r=>!['完成','失败'].includes(r.status));
+    active=data.some(r=>r.status==='抓评论'||(!live&&r.status==='排队中'));
     const pages=Math.max(1,Math.ceil(count/size));
     $('listmsg').textContent=data.length?'':'暂无报告，输入 ASIN 开始分析';
     $('cards').replaceChildren(...data.map(card));
