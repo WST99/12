@@ -1,0 +1,75 @@
+/* 只在已挂载公共导航的页面占用左侧空间。 */
+.wb-page{--rail:224px;padding-left:var(--rail);min-height:100svh}
+.wb-rail{
+  position:fixed;inset:0 auto 0 0;width:var(--rail);z-index:5;overflow-y:auto;
+  background:#152444;color:white;
+}
+.wb-brand,.wb-item{display:flex;justify-content:flex-start;color:inherit;white-space:nowrap}
+.wb-brand{padding:0 22px;height:76px;gap:12px;font-size:19px;letter-spacing:.03em;font-weight:700;border-bottom:1px solid #ffffff1a}
+.wb-brand svg,.wb-menu svg,.wb-card svg{flex:none}
+.wb-menu{display:flex;align-items:stretch;flex-direction:column;padding:20px 14px;gap:7px}
+.wb-item{padding:12px 14px;gap:12px;border-radius:9px;color:#cbd6ed;font-size:15px;font-weight:500}
+.wb-menu svg,.wb-card svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-item:hover{color:white;background:#ffffff12}
+.wb-item[aria-current]{color:white;background:var(--blue);font-weight:600}
+.wb-page .wb-rail a:focus-visible{outline:2px solid #b9d9ff;outline-offset:-3px}
+.wb-current{font-size:17px;font-weight:650}
+.wb-page header .account{min-width:0}
+.wb-page header .account span{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-page header .account button{flex:none;transition:none}
+.wb-page header .wrap,.wb-page main.wrap{width:min(1152px,94%)}
+.wb-page .wb-title{margin:0 0 20px;font-size:24px;line-height:1.4}
+.wb-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.wb-card{
+  --ink:var(--blue);--wash:#ebf2ff;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;
+  background:white;border-radius:16px;border:1px solid var(--line);padding:30px;
+  color:inherit;font-weight:400;box-shadow:0 3px 10px #314c810b;
+}
+.wb-card[data-tool="tool"]{--ink:#08796d;--wash:#dff6ef}
+.wb-card:hover,.wb-card:focus-visible{border-color:#a9bef4;box-shadow:0 9px 24px #31549c18}
+.wb-card:focus-visible{outline:3px solid #739fff;outline-offset:2px}
+.wb-tile{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:var(--wash);color:var(--ink)}
+.wb-tile svg{width:26px;height:26px}
+.wb-name{margin-top:21px;font-size:20px}
+.wb-card p.wb-summary{margin:9px 0 25px;color:var(--gray);font-size:15px;line-height:1.8}
+.wb-enter{margin-top:auto;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600}
+.wb-enter svg{width:17px;height:17px}
+@media(min-width:981px) and (max-width:1240px){
+  .wb-page{--rail:200px}
+  .wb-page .submit{grid-template-columns:minmax(150px,1fr) minmax(270px,1.6fr) auto;gap:12px}
+  .wb-page .uses,.wb-page #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wb-page .row{grid-template-columns:26% 23% 1fr 104px;padding-inline:20px}
+}
+@media(min-width:981px) and (max-height:940px){
+  .wb-page header .wrap,.wb-brand{height:62px}
+}
+/* 窄屏将同一组链接排到顶部，避免遮挡工具内容。 */
+@media(max-width:980px){
+  .wb-page{padding-left:0}
+  .wb-rail{position:static;width:100%;overflow:visible}
+  .wb-brand{height:58px;padding:0 4%;gap:9px;font-size:17px}
+  .wb-brand svg{width:30px;height:30px}
+  .wb-menu{flex-flow:row wrap;gap:5px;padding:8px 3%}
+  .wb-item{font-size:14px;padding:9px 12px;justify-content:center;gap:7px}
+  .wb-item svg{width:17px;height:17px}
+  .wb-page header{position:absolute;top:0;right:3%;background:transparent;border:0}
+  .wb-page header .wrap{padding:0;width:auto;height:58px;min-height:0}
+  .wb-page .wb-current{display:none}
+  .wb-page .account,.wb-page .account button{color:#e0eaff;background:transparent}
+  .wb-page .account button:hover:not(:disabled){background:#ffffff18;color:white}
+  .wb-page main.wrap{width:92%;padding:22px 0}
+}
+@media(max-width:680px){
+  .wb-item{flex:1 0 auto;padding:10px 4px;font-size:13px;gap:5px}
+  .wb-cards{grid-template-columns:1fr;gap:14px}
+  .wb-page .wb-title{font-size:21px;margin-bottom:14px}
+  .wb-card{padding:21px}
+  .wb-name{margin-top:14px;font-size:18px}
+  .wb-tile{width:40px;height:40px;border-radius:11px}
+  .wb-tile svg{width:22px;height:22px}
+  .wb-card p.wb-summary{font-size:14px;margin:7px 0 17px}
+}
+@media(max-width:404px){
+  .wb-menu .wb-item svg{display:none}
+}

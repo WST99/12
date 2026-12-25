@@ -7,7 +7,7 @@ const demo=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const paths={upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',refresh:'M20 9a8.5 8.5 0 1 0 0 7M20 3v6h-6',exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',plus:'M12 4v16M4 12h16',eye:'M2 12Q12 -3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3'};
 const icon=k=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
-const logo='<div class="logo"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#235bf0"/><path fill="white" d="M7 21h5v7H7zm8-6h5v13h-5zm8-6h5v19h-5z"/><path d="m7 15 8-7h-5" fill="none" stroke="#9eeaff" stroke-width="2.5"/></svg>关键词作战中心</div>';
+const logo='<div class="logo"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#235bf0"/><path fill="white" d="M7 21h5v7H7zm8-6h5v13h-5zm8-6h5v19h-5z"/><path d="m7 15 8-7h-5" fill="none" stroke="#9eeaff" stroke-width="2.5"/></svg>'+(page==='login'?'AI 工作台':'关键词作战中心')+'</div>';
 function explain(e){
  const t=e.message||'';
  if(/invalid login/i.test(t))return '邮箱或密码不正确，请重新输入。';
@@ -32,7 +32,7 @@ function login(){
  try{const info={email:$('#email').value.trim(),password:pw.value};
  const {data,error}=register?await db.auth.signUp({...info,options:{emailRedirectTo:home.href}}):await db.auth.signInWithPassword(info);
  if(error)throw error;
- if(data.session)go('tool/');else msg.textContent='请查收验证邮件，完成验证后登录。';
+ if(data.session)go('./');else msg.textContent='请查收验证邮件，完成验证后登录。';
  }catch(e){msg.textContent=explain(e)}finally{btn.disabled=false}};
 }
 function header(user){
@@ -41,11 +41,7 @@ function header(user){
 }
 const table='keyword_tasks',size=10;
 function tool(user){
- const brand=$('header .logo'),nav=document.createElement('nav');
- nav.setAttribute('aria-label','工具切换');
- nav.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap';
- brand.replaceWith(nav);nav.append(brand);
- nav.insertAdjacentHTML('beforeend','<a href="../voc/" style="border-left:1px solid var(--line);padding-left:12px;font-size:15px">用户洞察</a>');
+ window.AIWorkbench?.mount('tool');
  $('main').innerHTML='<section><h2>'+icon('plus')+'新建分析任务</h2><form class="submit"><label>商品 ASIN<input id="asin" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off"></label><label>广告搜索词报表<span class="drop">'+icon('upload')+'<span id="filename">选择或拖入文件</span><small>XLSX / CSV · ≤ 10 MB</small><input type="file" accept=".xlsx,.csv" id="file" aria-label="广告报表" required></span></label><button class="primary" id="submit">提交分析 '+icon('arrow')+'</button></form><p role="status"></p></section><section class="tasks"><div class="bar"><h2>'+icon('list')+'我的任务</h2><div class="tools"><small>每 30 秒自动刷新</small><button id="refresh">'+icon('refresh')+'刷新</button></div></div><div id="rows">正在加载…</div><div class="bar pager"><small id="count"></small><div><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div></div></section>';
  let n=0,seq=0;
  const asin=$('#asin'),file=$('#file'),msg=$('[role=status]'),btn=$('#submit');
@@ -117,8 +113,12 @@ async function start(){
  if(!session)return page==='login'?login():go('./');
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user)return page==='login'?login():go('./');
- if(page==='login')return go('tool/');
  db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')go('./')});
- header(user);return page==='tool'?tool(user):report(user)
+ header(user);
+ if(page==='login'){
+  if(!window.AIWorkbench)return go('tool/');
+  return window.AIWorkbench.mount('home');
+ }
+ return page==='tool'?tool(user):report(user)
 }
 start().catch(()=>app.textContent='暂时无法连接，请稍后刷新。')

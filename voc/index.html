@@ -7,17 +7,16 @@
 <title>用户洞察 · AI 工作台</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./style.css?v=reviews-1">
+<link rel="stylesheet" href="../workbench.css?v=nav-1">
 <script defer src="../supabase.js"></script>
 <script defer src="../public-config.js"></script>
+<script defer src="../workbench.js?v=nav-1"></script>
 <script defer src="./app.js?v=reviews-1"></script>
 </head>
-<body>
+<body data-page="voc">
 <header>
   <div class="wrap">
-    <nav aria-label="工具切换">
-      <a href="../tool/" class="logo"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#235bf0"/><path fill="white" d="M7 21h5v7H7zm8-6h5v13h-5zm8-6h5v19h-5z"/><path d="m7 15 8-7h-5" fill="none" stroke="#9eeaff" stroke-width="2.5"/></svg>关键词作战中心</a>
-      <span aria-current="page">用户洞察</span>
-    </nav>
+    <a class="logo" href="../">AI 工作台</a>
     <div class="account"><span id="email"></span><button id="logout">退出</button></div>
   </div>
 </header>
