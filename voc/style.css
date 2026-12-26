@@ -80,3 +80,10 @@ fieldset{border:0;padding:0;margin:24px 0 0;min-width:0}legend{padding:0;margin-
  fieldset{margin-top:16px}.actions{padding:12px 0;gap:7px}.estimate{flex-basis:100%;margin-bottom:5px}
  .report #sku{max-width:100%}
 }
+
+body.report.opened{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.report.opened header{flex:none}
+.report.opened #sku{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.report.opened main.wrap{width:100%;max-width:none;margin:0;padding:0;min-height:0;flex:1}
+.report.opened #shell{height:100%;padding:0;border:0;border-radius:0;background:none}
+.report.opened #shell iframe{display:block;width:100%;height:100%;border:0}

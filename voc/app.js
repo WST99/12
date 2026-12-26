@@ -109,9 +109,11 @@ function card(row){
   stamp.dateTime=row.created_at;
   const sub=el('div',undefined,'sub');sub.append(stamp,el('small','已标注 '+row.annotated_count+' 条'));
   node.append(head,meta,sub);
-  if(done){
-    const link=el('a','点击查看报告 →');link.href='report/?task='+encodeURIComponent(row.id);
+  if(done&&row.report_path){
+    const link=el('a','打开报告 →');link.href='report/?task='+encodeURIComponent(row.id);
     node.append(link);
+  }else if(done){
+    node.append(el('small','历史空跑，未生成报告'));
   }else if(failed){
     node.append(el('div',row.failure_reason||'处理失败，请检查任务。','failure'));
   }else{
@@ -130,7 +132,7 @@ async function load(){
       .eq('user_id',user.id).order('created_at',{ascending:false}).order('id').range(page*size,(page+1)*size-1);
     if(request!==seq)return;
     if(error)throw error;
-    active=data.some(r=>r.status==='抓评论'||(!live&&r.status==='排队中'));
+    active=data.some(r=>r.status==='抓评论'||(!live&&['排队中','标注中','生成报告'].includes(r.status)));
     const pages=Math.max(1,Math.ceil(count/size));
     $('listmsg').textContent=data.length?'':'暂无报告，输入 ASIN 开始分析';
     $('cards').replaceChildren(...data.map(card));
