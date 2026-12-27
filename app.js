@@ -90,9 +90,17 @@ async function report(user){
  if(error||!r||r.status!=='已完成'||!r.report_url)throw Error();
  $('.reportbar strong').textContent=r.asin;
  let html;
- if(demo)html=demo.html;
- else{
- for(let retry=0;retry<2;retry++){
+if(demo)html=demo.html;
+else{
+ if(/^keyword-tool\/reports\/[a-z0-9-]{32,128}\.html$/.test(r.report_url)){
+  const res=await fetch(
+   'https://wst-tools-837.oss-cn-shenzhen.aliyuncs.com/'+r.report_url,
+   {cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'}
+  );
+  if(res.ok)html=await res.text();
+  else if(res.status!==403)throw Error();
+ }
+ for(let retry=0;!html&&retry<2;retry++){
  const {data:{session}}=await db.auth.getSession();
  if(!session?.access_token)throw Error();
  const response=await fetch('https://report-api.98pptt.com:18443/report-link',{
