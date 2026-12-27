@@ -93,8 +93,16 @@ async function report(user){
  if(demo)html=demo.html;
  else{
  for(let retry=0;retry<2;retry++){
- const {data,error}=await db.functions.invoke('report-link',{body:{task_id:id}});
- if(error||!data?.url)throw Error();
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token)throw Error();
+ const response=await fetch('https://report-api.98pptt.com:18443/report-link',{
+ method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
+ body:JSON.stringify({task_id:id}),cache:'no-store',credentials:'omit',
+ referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(20000)
+ });
+ if(!response.ok)throw Error();
+ const data=await response.json();
+ if(!data?.url)throw Error();
  const u=new URL(data.url);
  if(!/^https:\/\/[a-z0-9-]+\.oss-cn-shenzhen\.aliyuncs\.com$/.test(u.origin)||!u.pathname.startsWith('/keyword-tool/reports/')||!u.search)throw Error();
  const res=await fetch(u,{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',redirect:'error'});
