@@ -82,3 +82,12 @@ main.wrap{padding:18px 0}.row:not(.head){padding:14px 18px;grid-template-columns
 /* 投放规则输入 */
 .submit{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.submit{grid-template-columns:1fr}}
+
+/* 竞对对比输入 */
+body[data-page=tool] .asin-list-field{grid-column:1 / -1}
+body[data-page=tool] .asin-entry{display:flex;align-items:center;gap:10px;margin-top:8px}
+body[data-page=tool] .asin-entry>span{flex:0 0 36px;color:#53647e}
+body[data-page=tool] .asin-entry input{margin:0;max-width:400px;min-width:0}
+body[data-page=tool] .asin-entry button{flex:none;padding:8px 12px}
+body[data-page=tool] #addCompetitor{margin:10px 0 6px}
+body[data-page=tool] .asin-list-field>small{display:block;margin-top:4px}

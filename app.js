@@ -46,15 +46,59 @@ function tool(user){
  let n=0,seq=0;
  const asin=$('#asin'),file=$('#file'),msg=$('[role=status]'),btn=$('#submit');
  $('.submit').insertAdjacentHTML('afterbegin','<label>商品上线日期<input id="listedAt" type="date" required></label><label>广告报表开始日期<input id="reportStart" type="date" required></label><label>广告报表结束日期<input id="reportEnd" type="date" required></label><label>已确认高度相关的搜索词<textarea id="relevantWords" placeholder="每行一个，留空表示尚未确认" rows="3"></textarea></label>');
+ const asinLabel=asin.closest('label');
+ asinLabel.outerHTML='<div class="asin-list-field"><label>商品 ASIN</label><div id="asinRows"><div class="asin-entry"><span>自己</span><input id="asin" data-role="self" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off" aria-label="自己 ASIN"></div></div><button type="button" id="addCompetitor">'+icon('plus')+'添加竞对</button><small>竞对对比请选择 3～5 家，每行一个 ASIN。</small><small id="sourceHint"></small></div>';
+ $('.asin-list-field').insertAdjacentHTML('afterend','<label>核心关键词（选填）<input id="coreKeyword" maxlength="200" placeholder="留空使用总表流量最高的词"></label>');
+ const ownInput=$('#asin'),asinRows=$('#asinRows'),addCompetitor=$('#addCompetitor');
+ let sourceTask=null;
+ function addCompetitorRow(value=''){
+  if(asinRows.querySelectorAll('[data-role=competitor]').length>=5)return;
+  const row=document.createElement('div');row.className='asin-entry';
+  row.innerHTML='<span>竞对</span><input data-role="competitor" maxlength="10" required autocomplete="off" aria-label="竞对 ASIN"><button type="button" aria-label="移除此竞对">移除</button>';
+  row.querySelector('input').value=value;
+  row.querySelector('button').onclick=()=>{row.remove();addCompetitor.disabled=false};
+  asinRows.append(row);addCompetitor.disabled=asinRows.querySelectorAll('[data-role=competitor]').length>=5;
+ }
+ addCompetitor.onclick=()=>addCompetitorRow();
+ asinRows.oninput=e=>{
+  if(!e.target.matches('input'))return;
+  e.target.value=e.target.value.toUpperCase().trim();
+  msg.textContent=e.target.value&&!/^B0[A-Z0-9]{8}$/.test(e.target.value)?'ASIN 应为 B0 开头的 10 位字母或数字。':'';
+  if(e.target===ownInput)$('#sourceHint').textContent=sourceTask&&sourceTask.asin===ownInput.value?'已关联来源任务，将复用西柚留底。':'';
+ };
+ const sourceId=new URLSearchParams(location.search).get('source_task');
+ if(sourceId){
+  btn.disabled=true;
+  (async()=>{
+   try{
+    if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(sourceId))throw Error('source');
+    const {data,error}=await db.from(table).select('id,asin,listed_at,report_start,report_end,relevant_keywords,status').eq('id',sourceId).eq('user_id',user.id).maybeSingle();
+    if(error||!data||data.status!=='已完成')throw Error('source');
+    sourceTask=data;ownInput.value=data.asin;
+    $('#listedAt').value=data.listed_at||'';$('#reportStart').value=data.report_start||'';$('#reportEnd').value=data.report_end||'';
+    $('#relevantWords').value=(data.relevant_keywords||[]).join('\n');
+    $('#sourceHint').textContent='已关联来源任务，将复用西柚留底。';
+    const preset=[...new Set((new URLSearchParams(location.search).get('competitors')||'').split(',').filter(x=>/^B0[A-Z0-9]{8}$/.test(x)&&x!==data.asin))];
+    if(preset.length<=5)preset.forEach(addCompetitorRow);
+    msg.textContent='请核对 ASIN、报表日期，并上传本次广告报表。';
+   }catch{msg.textContent='来源任务无法读取，请从有效的来源任务链接重新打开。';return}
+   btn.disabled=false;
+  })();
+ }
  $('.submit').insertAdjacentHTML('afterend','<p>观察期请上传从首次观察日起累计至报表结束日的广告数据，并如实填写报表日期。</p>');
  if(!demo) $('.submit').insertAdjacentHTML('beforebegin','<p>美国站 · 每次分析流量前 20 个关键词。提交后自动排队处理，可在下方查看进度。</p>');
- function valid(){return /^B0[A-Z0-9]{8}$/.test(asin.value)}
+ function valid(){return /^B0[A-Z0-9]{8}$/.test(ownInput.value)}
  function validFile(f){return f&&/\.(csv|xlsx)$/i.test(f.name)&&f.size>0&&f.size<=10485760}
- asin.oninput=()=>{asin.value=asin.value.toUpperCase().trim();msg.textContent=asin.value&&!valid()?'ASIN 应为 B0 开头的 10 位字母或数字。':''};
  file.onchange=()=>{$('#filename').textContent=file.files[0]?.name||'选择或拖入文件';msg.textContent=validFile(file.files[0])?'':'请选择不超过 10 MB 的非空 XLSX 或 CSV 文件。'};
  $('form').onsubmit=async e=>{
  e.preventDefault();if(btn.disabled)return;
- const f=file.files[0],code=asin.value;
+ const f=file.files[0],code=ownInput.value;
+ const asin_entries=[...asinRows.querySelectorAll('input')].map(x=>({asin:x.value.trim(),role:x.dataset.role}));
+ const competitors=asin_entries.filter(x=>x.role==='competitor');
+ if(asin_entries.some(x=>!/^B0[A-Z0-9]{8}$/.test(x.asin))||new Set(asin_entries.map(x=>x.asin)).size!==asin_entries.length)return msg.textContent='请检查所有 ASIN，且不要重复填写。';
+ if(competitors.length!==0&&(competitors.length<3||competitors.length>5))return msg.textContent='竞对对比需填写 3～5 家竞对。';
+ const core_keyword=$('#coreKeyword').value.trim()||null;
+ const source_task_id=sourceTask&&sourceTask.asin===code?sourceTask.id:null;
  const listed_at=$('#listedAt').value,relevant_keywords=[...new Set($('#relevantWords').value.split(/\n/).map(s=>s.trim()).filter(Boolean))];
  const report_start=$('#reportStart').value,report_end=$('#reportEnd').value,today=new Date().toISOString().slice(0,10);
  if(!report_start||!report_end||report_start>report_end||report_end>today)return msg.textContent='请检查广告报表起止日期。';
@@ -67,7 +111,7 @@ function tool(user){
  const up=await db.storage.from('keyword-inbox').upload(path,f,{upsert:false});
  if(up.error)throw up.error;
  msg.textContent='正在登记任务…';
- const {error}=await db.from(table).insert({id,user_id:user.id,asin:code,report_path:path,status:'待处理',listed_at,report_start,report_end,relevant_keywords});
+ const {error}=await db.from(table).insert({id,user_id:user.id,asin:code,report_path:path,status:'待处理',listed_at,report_start,report_end,relevant_keywords,asin_entries,core_keyword,source_task_id});
  if(error)throw error;
  e.target.reset();$('#filename').textContent='选择或拖入文件';msg.textContent='已提交 '+code+'，请在下方查看进度。';n=0;load();
  }catch(e){msg.textContent=explain(e)+' 请先刷新列表确认提交结果。'}finally{btn.disabled=false}};
