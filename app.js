@@ -45,7 +45,18 @@ function tool(user){
  $('main').innerHTML='<section><h2>'+icon('plus')+'新建分析任务</h2><form class="submit"><label>商品 ASIN<input id="asin" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off"></label><label>广告搜索词报表<span class="drop">'+icon('upload')+'<span id="filename">选择或拖入文件</span><small>XLSX / CSV · ≤ 10 MB</small><input type="file" accept=".xlsx,.csv" id="file" aria-label="广告报表" required></span></label><button class="primary" id="submit">提交分析 '+icon('arrow')+'</button></form><p role="status"></p></section><section class="tasks"><div class="bar"><h2>'+icon('list')+'我的任务</h2><div class="tools"><small>每 30 秒自动刷新</small><button id="refresh">'+icon('refresh')+'刷新</button></div></div><div id="rows">正在加载…</div><div class="bar pager"><small id="count"></small><div><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div></div></section>';
  let n=0,seq=0;
  const asin=$('#asin'),file=$('#file'),msg=$('[role=status]'),btn=$('#submit');
- $('.submit').insertAdjacentHTML('afterbegin','<label>商品上线日期<input id="listedAt" type="date" required></label><label>广告报表开始日期<input id="reportStart" type="date" required></label><label>广告报表结束日期<input id="reportEnd" type="date" required></label><label>已确认高度相关的搜索词<textarea id="relevantWords" placeholder="每行一个，留空表示尚未确认" rows="3"></textarea></label>');
+ $('.submit').insertAdjacentHTML('afterbegin','<label>商品上线时长<select id="listedStage" required><option value="">请选择上线时长</option><option value="0_3">0–3 个月</option><option value="3_6">3–6 个月</option><option value="6_plus">6 个月以上</option></select></label><label>广告报表开始日期<input id="reportStart" type="date" required></label><label>广告报表结束日期<input id="reportEnd" type="date" required></label><label>已确认高度相关的搜索词<textarea id="relevantWords" placeholder="每行一个，留空表示尚未确认" rows="3"></textarea></label>');
+ function stageFromDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return '';
+  const start=new Date(value+'T00:00:00Z'),now=new Date();
+  if(!Number.isFinite(+start)||start.toISOString().slice(0,10)!==value||start>now)return '';
+  const after=n=>{
+   const d=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+n,1));
+   const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+   d.setUTCDate(Math.min(start.getUTCDate(),last));return d;
+  };
+  return now<after(3)?'0_3':now<after(6)?'3_6':'6_plus';
+ }
  const asinLabel=asin.closest('label');
  asinLabel.outerHTML='<div class="asin-list-field"><label>商品 ASIN</label><div id="asinRows"><div class="asin-entry"><span>自己</span><input id="asin" data-role="self" maxlength="10" placeholder="例如 B09V366BDY" required autocomplete="off" aria-label="自己 ASIN"></div></div><button type="button" id="addCompetitor">'+icon('plus')+'添加竞对</button><small>竞对对比请选择 3～5 家，每行一个 ASIN。</small><small id="sourceHint"></small></div>';
  $('.asin-list-field').insertAdjacentHTML('afterend','<label>核心关键词（选填）<input id="coreKeyword" maxlength="200" placeholder="留空使用总表流量最高的词"></label>');
@@ -72,10 +83,10 @@ function tool(user){
   (async()=>{
    try{
     if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(sourceId))throw Error('source');
-    const {data,error}=await db.from(table).select('id,asin,listed_at,report_start,report_end,relevant_keywords,status').eq('id',sourceId).eq('user_id',user.id).maybeSingle();
+    const {data,error}=await db.from(table).select('id,asin,listed_at,listed_stage,report_start,report_end,relevant_keywords,status').eq('id',sourceId).eq('user_id',user.id).maybeSingle();
     if(error||!data||data.status!=='已完成')throw Error('source');
     sourceTask=data;ownInput.value=data.asin;
-    $('#listedAt').value=data.listed_at||'';$('#reportStart').value=data.report_start||'';$('#reportEnd').value=data.report_end||'';
+    $('#listedStage').value=data.listed_stage||stageFromDate(data.listed_at);$('#reportStart').value=data.report_start||'';$('#reportEnd').value=data.report_end||'';
     $('#relevantWords').value=(data.relevant_keywords||[]).join('\n');
     $('#sourceHint').textContent='已关联来源任务，将复用西柚留底。';
     const preset=[...new Set((new URLSearchParams(location.search).get('competitors')||'').split(',').filter(x=>/^B0[A-Z0-9]{8}$/.test(x)&&x!==data.asin))];
@@ -99,10 +110,11 @@ function tool(user){
  if(competitors.length!==0&&(competitors.length<3||competitors.length>5))return msg.textContent='竞对对比需填写 3～5 家竞对。';
  const core_keyword=$('#coreKeyword').value.trim()||null;
  const source_task_id=sourceTask&&sourceTask.asin===code?sourceTask.id:null;
- const listed_at=$('#listedAt').value,relevant_keywords=[...new Set($('#relevantWords').value.split(/\n/).map(s=>s.trim()).filter(Boolean))];
+ if(competitors.length&&!source_task_id)return msg.textContent='请从已完成任务的竞对对比链接打开表单，以复用西柚留底。';
+ const listed_stage=$('#listedStage').value,relevant_keywords=[...new Set($('#relevantWords').value.split(/\n/).map(s=>s.trim()).filter(Boolean))];
  const report_start=$('#reportStart').value,report_end=$('#reportEnd').value,today=new Date().toISOString().slice(0,10);
  if(!report_start||!report_end||report_start>report_end||report_end>today)return msg.textContent='请检查广告报表起止日期。';
- if(!listed_at||listed_at>new Date().toISOString().slice(0,10)||relevant_keywords.length>500||relevant_keywords.some(s=>s.length>200))return msg.textContent='请检查上线日期及相关词名单。';
+ if(!['0_3','3_6','6_plus'].includes(listed_stage)||relevant_keywords.length>500||relevant_keywords.some(s=>s.length>200))return msg.textContent='请选择上线时长并检查相关词名单。';
  if(!valid()||!validFile(f))return msg.textContent='请检查 ASIN 和报表格式。';
  if(demo)return msg.textContent='本地演示不会上传数据，请返回登录后提交。';
  btn.disabled=true;msg.textContent='正在上传报表…';
@@ -111,7 +123,7 @@ function tool(user){
  const up=await db.storage.from('keyword-inbox').upload(path,f,{upsert:false});
  if(up.error)throw up.error;
  msg.textContent='正在登记任务…';
- const {error}=await db.from(table).insert({id,user_id:user.id,asin:code,report_path:path,status:'待处理',listed_at,report_start,report_end,relevant_keywords,asin_entries,core_keyword,source_task_id});
+ const {error}=await db.from(table).insert({id,user_id:user.id,asin:code,report_path:path,status:'待处理',listed_at:null,listed_stage,report_start,report_end,relevant_keywords,asin_entries,core_keyword,source_task_id});
  if(error)throw error;
  e.target.reset();$('#filename').textContent='选择或拖入文件';msg.textContent='已提交 '+code+'，请在下方查看进度。';n=0;load();
  }catch(e){msg.textContent=explain(e)+' 请先刷新列表确认提交结果。'}finally{btn.disabled=false}};
